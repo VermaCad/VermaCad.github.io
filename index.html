@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saurav Verma | 3D Product Design · CAD · Injection Moulding · Fabrication</title>
+<meta name="description" content="Saurav Verma, Shri Shyam Steel: 3D product design, CAD, injection mould design, consumer product design and steel fabrication. See every product in 3D before tooling or steel is cut.">
+<meta property="og:title" content="Saurav Verma | 3D Product Design · CAD · Injection Moulding">
+<meta property="og:image" content="goods-lift.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0d1014;--panel:#151a20;--panel2:#1b2129;--line:#262e38;--text:#eef0f2;--muted:#97a1ac;--accent:#f2a33a;--accent2:#6fb3e0;--ok:#3ecf8e}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
+  a{color:inherit}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+  h1,h2,h3{font-family:"Barlow Condensed",sans-serif;letter-spacing:.4px;line-height:1.05}
+  .mono{font-family:"JetBrains Mono",monospace}
+  .eyebrow{font:500 12px "JetBrains Mono";letter-spacing:2px;text-transform:uppercase;color:var(--accent)}
+
+  nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(13,16,20,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;justify-content:space-between;align-items:center;height:62px}
+  .logo{font-family:"Barlow Condensed";font-weight:700;font-size:22px;text-decoration:none;display:flex;align-items:center;gap:10px;letter-spacing:1px}
+  .logo i{width:28px;height:28px;border:2px solid var(--accent);display:grid;place-items:center;font-style:normal;color:var(--accent);font-size:14px}
+  nav ul{display:flex;gap:26px;list-style:none;align-items:center}
+  nav ul a{text-decoration:none;color:var(--muted);font-size:14px;font-weight:500}
+  nav ul a:hover{color:var(--text)}
+  nav .cta{background:var(--accent);color:#111!important;padding:8px 16px;font-weight:600}
+
+  /* HERO + STUDIO */
+  .hero{padding:110px 0 40px}
+  .hero-top{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap;margin-bottom:28px}
+  .hero h1{font-size:clamp(46px,7vw,96px);font-weight:700;margin-top:10px}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero-sub{max-width:440px;color:var(--muted);font-size:17px}
+  .hero-sub b{color:var(--text)}
+  .studio{display:grid;grid-template-columns:minmax(0,1fr) 340px;border:1px solid var(--line);background:var(--panel)}
+  /* the canvas is absolutely positioned, so it can never change the stage's size (this fixes the ResizeObserver loop) */
+  .stage{position:relative;overflow:hidden;min-height:640px;background:radial-gradient(ellipse at 50% 40%,#1c232c,#0b0e12 75%);transition:background .4s}
+  #c3d{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+  #c3d:active{cursor:grabbing}
+  .hud{position:absolute;left:16px;top:14px;font:500 11px "JetBrains Mono";color:var(--muted);pointer-events:none;line-height:1.8}
+  .hud b{color:var(--accent);font-weight:500}
+  .modes{position:absolute;left:16px;bottom:16px;display:flex;gap:6px;flex-wrap:wrap}
+  .modes button,.tools button{background:rgba(13,16,20,.8);border:1px solid var(--line);color:var(--muted);font:500 12px "JetBrains Mono";padding:7px 12px;cursor:pointer}
+  .modes button.on,.modes button:hover,.tools button:hover,.tools button.on{border-color:var(--accent);color:var(--accent)}
+  .tools{position:absolute;right:16px;bottom:16px;display:flex;gap:6px}
+  .hint{position:absolute;right:16px;top:14px;font:11px "JetBrains Mono";color:var(--muted);pointer-events:none}
+  .loader{position:absolute;inset:0;display:grid;place-items:center;font:13px "JetBrains Mono";color:var(--muted)}
+  .side{border-left:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+  .plist{border-bottom:1px solid var(--line)}
+  .plist button{display:flex;width:100%;text-align:left;gap:12px;align-items:center;background:none;border:0;border-bottom:1px solid var(--line);color:var(--muted);padding:9px 18px;cursor:pointer;font:500 13.5px Inter}
+  .plist button:last-child{border-bottom:0}
+  .plist button span{font:11px "JetBrains Mono";color:#3a4552;width:22px}
+  .plist button em{margin-left:auto;font:normal 10px "JetBrains Mono";color:var(--ok);border:1px solid var(--ok);padding:1px 5px}
+  .plist button.on{background:var(--panel2);color:var(--text);box-shadow:inset 3px 0 0 var(--accent)}
+  .plist button.on span{color:var(--accent)}
+  .plist button:hover{color:var(--text)}
+  .pinfo{padding:18px;flex:1;display:flex;flex-direction:column;gap:10px}
+  .pinfo h3{font-size:26px}
+  .pinfo p{color:var(--muted);font-size:14px}
+  .specs{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font:12px "JetBrains Mono"}
+  .specs dt{color:var(--muted)}
+  .pinfo .btn{margin-top:auto;text-align:center}
+  .status{display:inline-block;font:500 10px "JetBrains Mono";letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border:1px solid var(--muted);color:var(--muted)}
+  .status.built{border-color:var(--ok);color:var(--ok)}
+
+  .btn{display:inline-block;padding:12px 22px;font-weight:600;font-size:15px;text-decoration:none;border:1px solid var(--accent);cursor:pointer;background:none;color:var(--text);font-family:Inter}
+  .btn.primary{background:var(--accent);color:#111}
+  .btn:hover{filter:brightness(1.1)}
+
+  .strip{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-top:0}
+  .strip div{padding:22px;border-right:1px solid var(--line)}
+  .strip div:last-child{border-right:0}
+  .strip b{display:block;font:700 38px "Barlow Condensed";color:var(--accent)}
+  .strip span{color:var(--muted);font-size:13px}
+
+  section{padding:96px 0}
+  .sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap;margin-bottom:40px}
+  .sec-head h2{font-size:clamp(38px,5vw,56px);margin-top:8px}
+  .sec-head p{color:var(--muted);max-width:460px}
+
+  /* FEATURED BUILD */
+  .feat{display:grid;grid-template-columns:300px 300px minmax(0,1fr);gap:16px;align-items:start}
+  .feat .vid,.feat .ph{position:relative;border:1px solid var(--line);overflow:hidden;background:#000;cursor:zoom-in;aspect-ratio:9/16;width:100%;align-self:start}
+  .feat video,.feat img{width:100%;height:100%;object-fit:cover;display:block}
+  .feat .lbl{position:absolute;left:10px;top:10px;font:11px "JetBrains Mono";background:rgba(13,16,20,.85);border:1px solid var(--line);padding:4px 8px}
+  .feat .txt .status{align-self:flex-start}
+  .feat .txt{background:var(--panel);border:1px solid var(--line);padding:32px;display:flex;flex-direction:column;gap:14px}
+  .feat .txt h3{font-size:44px}
+  .feat .txt p{color:var(--muted)}
+  .feat ul{list-style:none;display:grid;gap:10px}
+  .feat li{display:flex;gap:12px;font-size:15px}
+  .feat li b{color:var(--accent);font:500 12px "JetBrains Mono";min-width:28px;padding-top:3px}
+  .feat .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto}
+
+  /* PROJECTS */
+  .filters{display:flex;gap:8px;flex-wrap:wrap}
+  .filters button{background:none;border:1px solid var(--line);color:var(--muted);padding:8px 14px;font:500 13px Inter;cursor:pointer}
+  .filters button.on,.filters button:hover{border-color:var(--accent);color:var(--accent)}
+  .projects{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px}
+  .card{background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .25s,border-color .25s}
+  .card:hover{transform:translateY(-4px);border-color:var(--accent)}
+  .media{position:relative;aspect-ratio:16/10;background:#0b0e12;overflow:hidden;cursor:zoom-in}
+  .media img,.media video{width:100%;height:100%;object-fit:cover;display:block}
+  .media .badge{position:absolute;left:10px;top:10px;background:rgba(13,16,20,.85);font:11px "JetBrains Mono";padding:4px 8px;border:1px solid var(--line)}
+  .media .nav{position:absolute;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;background:rgba(13,16,20,.75);color:#fff;font-size:18px;cursor:pointer;opacity:0;transition:.2s}
+  .media:hover .nav{opacity:1}
+  .media .prev{left:8px}.media .next{right:8px}
+  .media .play{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+  .media .play i{width:60px;height:60px;border-radius:50%;background:rgba(242,163,58,.9);display:grid;place-items:center;font-style:normal;color:#111;font-size:22px}
+  .dots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:5px;pointer-events:none}
+  .dots i{width:6px;height:6px;background:rgba(255,255,255,.35)}
+  .dots i.on{background:var(--accent)}
+  .card .body{padding:22px;flex:1;display:flex;flex-direction:column}
+  .cat{font:500 11px "JetBrains Mono";letter-spacing:1.5px;text-transform:uppercase;color:var(--accent2);display:flex;gap:10px;align-items:center}
+  .card h3{font-size:27px;margin:6px 0 10px}
+  .card p{color:var(--muted);font-size:14px}
+  .card ul{list-style:none;margin:14px 0;flex:1}
+  .card li{font-size:13px;padding-left:16px;position:relative;margin-bottom:4px}
+  .card li::before{content:"";position:absolute;left:0;top:8px;width:7px;height:7px;background:var(--accent)}
+  .card .row{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:14px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{font-size:11px;border:1px solid var(--line);padding:3px 8px;color:var(--muted)}
+  .view3d{background:none;border:1px solid var(--accent);color:var(--accent);font:500 12px "JetBrains Mono";padding:6px 10px;cursor:pointer;white-space:nowrap}
+  .view3d:hover{background:var(--accent);color:#111}
+
+  /* CAPABILITIES */
+  .caps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .cap{background:var(--panel);border:1px solid var(--line);padding:28px;position:relative;overflow:hidden}
+  .cap::after{content:attr(data-n);position:absolute;right:14px;top:4px;font:700 70px "Barlow Condensed";color:var(--line);opacity:.7}
+  .cap h3{font-size:26px;margin-bottom:8px;position:relative;z-index:1}
+  .cap p{color:var(--muted);font-size:14px;position:relative;z-index:1}
+  .cap ul{list-style:none;margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;position:relative;z-index:1}
+  .cap li{font:11px "JetBrains Mono";border:1px solid var(--line);padding:3px 8px;color:var(--text)}
+  .cap.big{grid-column:span 2;background:linear-gradient(135deg,#1b2129,#151a20)}
+
+  /* DFM checklist */
+  .dfm{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);margin-top:16px}
+  .dfm div{padding:20px;border-right:1px solid var(--line);background:var(--panel)}
+  .dfm div:last-child{border-right:0}
+  .dfm b{font:700 30px "Barlow Condensed";color:var(--accent2);display:block}
+  .dfm span{font-size:13px;color:var(--muted)}
+
+  .process{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line)}
+  .step{padding:26px 22px;border-right:1px solid var(--line);background:var(--panel)}
+  .step:last-child{border-right:0}
+  .step .n{font:500 12px "JetBrains Mono";color:var(--accent)}
+  .step h3{font-size:24px;margin:10px 0 8px}
+  .step p{color:var(--muted);font-size:14px}
+  .step svg{width:40px;height:40px;stroke:var(--accent);fill:none;stroke-width:1.5;margin-top:14px}
+
+  .why{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+  .why ul{list-style:none;display:grid;gap:18px}
+  .why li{display:flex;gap:14px}
+  .why li b{display:block;font-size:16px}
+  .why li span{color:var(--muted);font-size:14px}
+  .why li i{flex:none;width:28px;height:28px;border:1px solid var(--accent);display:grid;place-items:center;color:var(--accent);font-style:normal;font-size:14px}
+  .exp{border-left:2px solid var(--line)}
+  .job{position:relative;padding:0 0 30px 28px}
+  .job::before{content:"";position:absolute;left:-8px;top:6px;width:14px;height:14px;background:var(--bg);border:3px solid var(--accent)}
+  .job .when{font:500 12px "JetBrains Mono";color:var(--accent)}
+  .job h3{font-size:24px;margin:4px 0 2px}
+  .job .org{color:var(--muted);font-size:14px}
+  .tools-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .tools-row span{font:12px "JetBrains Mono";border:1px solid var(--line);background:var(--panel);padding:6px 10px}
+
+  .quote{display:grid;grid-template-columns:1fr 1.1fr;border:1px solid var(--line);background:var(--panel)}
+  .quote .l{padding:44px;border-right:1px solid var(--line);background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 32px}
+  .quote .l h2{font-size:52px}
+  .quote .l p{color:var(--muted);margin:14px 0 24px}
+  .clist a{display:block;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none}
+  .clist a:hover{color:var(--accent)}
+  .clist small{display:block;color:var(--muted);font:11px "JetBrains Mono";text-transform:uppercase;letter-spacing:1px}
+  form{padding:44px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  form label{display:flex;flex-direction:column;gap:6px;font:500 12px "JetBrains Mono";color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+  form .full{grid-column:1/-1}
+  input,select,textarea{background:var(--bg);border:1px solid var(--line);color:var(--text);padding:12px;font:15px Inter;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+  textarea{min-height:100px;resize:vertical}
+  footer{padding:36px 0;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+  .wa{position:fixed;right:20px;bottom:20px;z-index:60;width:58px;height:58px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4);text-decoration:none}
+  .wa svg{width:30px;height:30px;fill:#fff}
+
+  .lb{position:fixed;inset:0;z-index:100;background:rgba(5,7,9,.95);display:none;align-items:center;justify-content:center}
+  .lb.open{display:flex}
+  .lb img,.lb video{max-width:92vw;max-height:86vh;display:block}
+  .lb iframe{width:min(92vw,1280px);aspect-ratio:16/9;height:auto;border:0;display:block}
+  .lb button{position:absolute;background:none;border:1px solid var(--line);color:#fff;width:48px;height:48px;font-size:22px;cursor:pointer}
+  .lb .x{top:20px;right:20px}.lb .lp{left:20px}.lb .ln{right:20px}
+  .lb .cap{position:absolute;bottom:20px;left:0;right:0;text-align:center;color:var(--muted);font-size:14px}
+
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+  .reveal.in{opacity:1;transform:none}
+
+  @media(max-width:1060px){
+    .feat{grid-template-columns:1fr 1fr}
+    .feat .txt{grid-column:1/-1}
+    .caps{grid-template-columns:1fr 1fr}
+  }
+  @media(max-width:960px){
+    .studio{grid-template-columns:minmax(0,1fr)}
+    .stage{min-height:440px}
+    .side{border-left:0;border-top:1px solid var(--line)}
+    .plist{display:flex;overflow-x:auto}
+    .plist button{border-bottom:0;border-right:1px solid var(--line);white-space:nowrap;width:auto}
+    .process{grid-template-columns:1fr 1fr}
+    .step{border-bottom:1px solid var(--line)}
+    .why,.quote{grid-template-columns:1fr}
+    .quote .l{border-right:0;border-bottom:1px solid var(--line)}
+    .strip,.dfm{grid-template-columns:1fr 1fr}
+    nav ul li:not(:last-child){display:none}
+  }
+  @media(max-width:600px){
+    .hint{display:none} .logo{font-size:18px} nav .cta{white-space:nowrap;padding:7px 12px}
+    form{grid-template-columns:1fr;padding:24px}.quote .l{padding:28px}
+    .process,.caps{grid-template-columns:1fr}.cap.big{grid-column:auto}
+    .projects{grid-template-columns:1fr}
+    .feat .txt{padding:22px}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="#" class="logo"><i>S</i>SAURAV VERMA</a>
+    <ul>
+      <li><a href="#studio">3D Studio</a></li>
+      <li><a href="#featured">Featured Build</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#capabilities">Capabilities</a></li>
+      <li><a href="materials.html">Materials Guide</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#quote" class="cta">Start a Project</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="studio">
+  <div class="wrap">
+    <div class="hero-top">
+      <div>
+        <div class="eyebrow">// 3D Product Design · CAD · Injection Moulding · Fabrication</div>
+        <h1>Design it. <em>Mould</em> it.<br>Build it.</h1>
+      </div>
+      <p class="hero-sub">From a sketch to a <b>production-ready 3D CAD model</b>, a <b>mould design</b> or a <b>fabricated machine</b>. You see every product in 3D before tooling or steel is cut. Drag the model, switch views and press ▶ to see it move.</p>
+    </div>
+
+    <div class="studio">
+      <div class="stage" id="stage">
+        <canvas id="c3d"></canvas>
+        <div class="loader" id="loader">Loading 3D studio…</div>
+        <div class="hud" id="hud"></div>
+        <div class="hint">Drag to rotate · scroll to zoom · right-drag to pan</div>
+        <div class="modes" id="modes">
+          <button data-m="real" class="on">Realistic</button>
+          <button data-m="cad">CAD wireframe</button>
+          <button data-m="blue">Blueprint</button>
+        </div>
+        <div class="tools">
+          <button id="anim" class="on" title="Play / pause animation">❚❚ Animate</button>
+          <button id="spin" class="on" title="Auto-rotate">⟳ Spin</button>
+          <button id="reset" title="Reset view">⌖ Reset</button>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="plist" id="plist"></div>
+        <div class="pinfo" id="pinfo"></div>
+      </aside>
+    </div>
+    <div class="strip">
+      <div><b>8+</b><span>Years in CAD, 3D design &amp; fabrication</span></div>
+      <div><b>3D → Tool</b><span>Mould-ready designs with DFM checks</span></div>
+      <div><b>6 Built</b><span>Real delivered projects, not just renders</span></div>
+      <div><b>NCR</b><span>Delhi · Gurugram · Haryana</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="featured">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="eyebrow">// Featured build · designed &amp; fabricated</div><h2>Industrial Workers' Lift (15 ft)</h2></div>
+      <p>I did the 3D design and CAD fabrication drawings, coordinated vendors, then fabricated, assembled and installed it. A two-stage telescopic mast lifts the safety cage to 15 ft, on a mobile castor base.</p>
+    </div>
+    <div class="feat reveal">
+      <div class="vid" id="featVid">
+        <video src="goods-lift.mp4" muted loop playsinline autoplay preload="metadata"></video>
+        <span class="lbl">▶ Live test · tap to watch with sound</span>
+      </div>
+      <div class="ph" id="featPh">
+        <img src="goods-lift.jpg" alt="15 ft industrial workers' lift: fabricated frame, cage and winch" loading="lazy">
+        <span class="lbl">📷 Finished frame</span>
+      </div>
+      <div class="txt">
+        <span class="status built">✓ Built &amp; tested</span>
+        <h3>From CAD drawing to working machine</h3>
+        <p>Every part of this lift was designed, detailed and built in-house, from the telescopic mast geometry to the cage and the hoist mounting.</p>
+        <ul>
+          <li><b>01</b><span><strong>15 ft working height</strong> from a two-stage telescopic mast. The inner mast extends out of the outer one.</span></li>
+          <li><b>02</b><span><strong>Safety cage</strong> with a chequered-plate floor and guard rails on three sides.</span></li>
+          <li><b>03</b><span><strong>Electric wire-rope hoist</strong> on its own mounting table, with pendant control.</span></li>
+          <li><b>04</b><span><strong>Mobile base</strong> with long outriggers and heavy-duty castors for stability.</span></li>
+          <li><b>05</b><span><strong>MS square-tube frame</strong>, fully welded and site-tested with a person on board.</span></li>
+        </ul>
+        <div class="acts">
+          <button class="btn primary" id="featView3d">Rotate it in 3D ↗</button>
+          <a class="btn" href="#quote" data-svc="Industrial workers' lift (15 ft)">Need a lift like this?</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projects" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="eyebrow">// Portfolio</div><h2>Projects &amp; Designs</h2></div>
+      <div class="filters" id="filters">
+        <button class="on" data-f="all">All</button>
+        <button data-f="built">Built</button>
+        <button data-f="product">Consumer Products</button>
+        <button data-f="moulding">Injection Moulding</button>
+        <button data-f="fabrication">Machines &amp; Fabrication</button>
+      </div>
+    </div>
+    <div class="projects" id="projectGrid"></div>
+  </div>
+</section>
+
+<section id="capabilities" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="eyebrow">// Capabilities</div><h2>What I can design for you</h2></div>
+      <p>Whether you're a startup with a product idea, a manufacturer that needs tooling, or a business that needs a custom machine, I take it from concept to something you can manufacture.</p>
+    </div>
+    <div class="caps reveal">
+      <div class="cap big" data-n="01"><h3>Consumer Product Design</h3><p>I turn ideas into products people want to hold and use: industrial design, ergonomic forms, part splits, snap fits and assemblies ready for mass production.</p>
+        <ul><li>Concept &amp; form</li><li>Enclosures &amp; housings</li><li>Assemblies &amp; BOM</li><li>Photo-real renders</li><li>Exploded views</li></ul></div>
+      <div class="cap" data-n="02"><h3>Injection Mould Design</h3><p>Two-plate and three-plate mould design, core and cavity, gating, cooling and ejection.</p>
+        <ul><li>Core / cavity</li><li>Gate &amp; runner</li><li>Cooling</li><li>Ejection</li></ul></div>
+      <div class="cap" data-n="03"><h3>3D CAD Modelling</h3><p>Accurate solid and surface models of parts and assemblies, with no gaps between design and manufacture.</p>
+        <ul><li>Parts</li><li>Assemblies</li><li>Reverse engineering</li></ul></div>
+      <div class="cap" data-n="04"><h3>2D Drawings &amp; Drafting</h3><p>Manufacturing drawings with dimensions, tolerances, sections and a bill of materials, ready for the shop floor.</p>
+        <ul><li>GA drawings</li><li>Part drawings</li><li>BOM</li></ul></div>
+      <div class="cap" data-n="05"><h3>Machines &amp; Fabrication</h3><p>Custom lifts, platforms, frames, gates and structures, designed in CAD and built in our own workshop.</p>
+        <ul><li>Material lifts</li><li>Steel structures</li><li>Steel &amp; PVC</li></ul></div>
+    </div>
+    <div class="dfm reveal" style="margin-bottom:0">
+      <div><b>Draft angles</b><span>so parts eject cleanly from the mould</span></div>
+      <div><b>Uniform walls</b><span>to prevent sink marks, warpage and short shots</span></div>
+      <div><b>Ribs &amp; bosses</b><span>for strength without extra material or cost</span></div>
+      <div><b>Gate &amp; parting line</b><span>placed for flow, finish and easier tooling</span></div>
+    </div>
+    <a href="materials.html" class="btn reveal" style="margin-top:16px">Explore the Material Selection Guide: plastics, steels, filaments →</a>
+  </div>
+</section>
+
+<section id="process" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <div><div class="eyebrow">// How we work</div><h2>From idea to production</h2></div>
+      <p>One person is responsible from the first sketch to the finished part or machine.</p>
+    </div>
+    <div class="process reveal">
+      <div class="step"><div class="n">01</div><h3>Brief &amp; Sketch</h3><p>We discuss your idea, how it will be used, the target cost and the volumes, then capture it in quick sketches.</p>
+        <svg viewBox="0 0 24 24"><path d="M3 21l3-1 11-11-2-2L4 18zM14 6l2-2 4 4-2 2"/></svg></div>
+      <div class="step"><div class="n">02</div><h3>3D CAD Model</h3><p>A full 3D model with renders, so you can review the form, the fit and how it will feel to use.</p>
+        <svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M12 22V12M21 7l-9 5-9-5"/></svg></div>
+      <div class="step"><div class="n">03</div><h3>DFM &amp; Mould</h3><p>We check draft, wall thickness and ribs, then design the core, cavity, gating and cooling.</p>
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6"/><rect x="3" y="14" width="18" height="6"/><path d="M8 10v4M16 10v4"/></svg></div>
+      <div class="step"><div class="n">04</div><h3>Drawings &amp; Prototype</h3><p>We prepare manufacturing drawings, a bill of materials and a prototype or sample to review.</p>
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><path d="M3 9h18M9 3v18"/></svg></div>
+      <div class="step"><div class="n">05</div><h3>Production</h3><p>We go to tooling and moulding, or fabricate and install it in our own workshop.</p>
+        <svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>
+    </div>
+  </div>
+</section>
+
+<section id="about" style="padding-top:0">
+  <div class="wrap why">
+    <div class="reveal">
+      <div class="eyebrow">// About Saurav</div>
+      <h2 style="font-size:52px;margin:8px 0 28px">A designer who also builds what he designs</h2>
+      <ul>
+        <li><i>✓</i><div><b>Designs that can be manufactured</b><span>Hands-on fabrication experience means every model is drawn with real tooling and real welds in mind.</span></div></li>
+        <li><i>✓</i><div><b>See it before you invest</b><span>3D models, renders and animations come before tooling or material costs.</span></div></li>
+        <li><i>✓</i><div><b>Vendors and sites handled for you</b><span>I source steel, PVC and hardware, compare quotations, negotiate rates, schedule deliveries and supervise the teams on site, so jobs finish on time and on budget.</span></div></li>
+        <li><i>✓</i><div><b>Proven on real projects</b><span>Industrial machines, structures and interiors for clients across the NCR.</span></div></li>
+      </ul>
+      <div class="tools-row"><span>AutoCAD</span><span>3D CAD Modelling</span><span>Product Design</span><span>Mould Design</span><span>DFM</span><span>Rendering</span><span>Fabrication</span></div>
+    </div>
+    <div class="exp reveal">
+      <div class="job"><div class="when">2023 — Present</div><h3>Founder &amp; Owner</h3><div class="org">Shri Shyam Steel · 3D design, CAD, moulding, fabrication</div></div>
+      <div class="job"><div class="when">2018 — 2023</div><h3>CAD Designer &amp; Fabrication Expert</h3><div class="org">Artrium Innovations Pvt. Ltd.</div></div>
+      <div class="job"><div class="when">2018</div><h3>Junior Engineer</h3><div class="org">HL City, Bahadurgarh</div></div>
+      <div class="job" style="padding-bottom:0"><div class="when">Education</div><h3>Ganga Institute of Technology &amp; Management</h3></div>
+    </div>
+  </div>
+</section>
+
+<section id="quote" style="padding-top:0">
+  <div class="wrap">
+    <div class="quote reveal">
+      <div class="l">
+        <div class="eyebrow">// Start a project</div>
+        <h2>Have a product idea?</h2>
+        <p>Send me a sketch, a photo or just a description. I'll reply on WhatsApp, usually the same day.</p>
+        <div class="clist" id="clist"></div>
+      </div>
+      <form id="qform">
+        <label>Your name<input name="name" required placeholder="Full name"></label>
+        <label>Company / City<input name="city" placeholder="e.g. Gurugram"></label>
+        <label>I need<select name="service">
+          <option>Consumer product design</option><option>Injection mould design</option><option>3D CAD model / renders</option>
+          <option>2D manufacturing drawings</option><option>Goods lift / custom machine</option><option>Steel / PVC fabrication</option><option>Other</option></select></label>
+        <label>Stage<select name="stage"><option>Just an idea</option><option>Have sketches</option><option>Have a sample / old part</option><option>Ready for tooling</option></select></label>
+        <label class="full">Quantity / size<input name="size" placeholder="e.g. 10,000 pcs/month, or lift height 4 m"></label>
+        <label class="full">Details<textarea name="msg" placeholder="What should it do? Material, budget, timeline…"></textarea></label>
+        <button class="btn primary full" type="submit">Send on WhatsApp →</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap"><span>© <span id="yr"></span> Saurav Verma · Shri Shyam Steel</span><span class="mono">3D Product Design · CAD · Injection Moulding · Fabrication</span></div></footer>
+
+<a class="wa" id="waBtn" target="_blank" rel="noopener" aria-label="WhatsApp">
+  <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 001.8-1.2 2.2 2.2 0 00.1-1.200c0-.1-.2-.2-.5-.3z"/></svg>
+</a>
+
+<div class="lb" id="lb">
+  <button class="x" id="lbx">✕</button><button class="lp" id="lbp">‹</button><button class="ln" id="lbn">›</button>
+  <div id="lbi"></div><div class="cap" id="lbc"></div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
+<script type="module">
+/* =====================================================================
+   EDIT HERE: contact details and projects
+   ===================================================================== */
+const CONTACT = {
+  whatsapp: "917206433991",            // country code + number, no + or spaces
+  phone:    "+91 72064 33991",
+  email:    "vermasaurav582@gmail.com",
+  linkedin: "https://www.linkedin.com/in/saurav-verma-0590a3165",
+  location: "Delhi NCR · Haryana, India"
+};
+
+/* status: "built" = real, delivered work · "concept" = 3D design concept
+   cat: "product" | "moulding" | "fabrication"
+   photos: ["images/x.jpg"]   videos: ["videos/x.mp4"] or ["https://youtu.be/ID"] */
+const projects = [
+  { id:"lift", title:"Industrial Workers' Lift (15 ft)", cat:"fabrication", status:"built",
+    material:"MS square tube · chequered plate · wire-rope hoist", size:"15 ft working height · telescopic mast",
+    desc:"A 15-foot industrial workers' lift on a mobile base. I prepared the 3D design and CAD fabrication drawings, coordinated vendors, and handled fabrication, assembly and installation.",
+    points:["Two-stage telescopic mast to 15 ft","Safety cage with chequered floor and guard rails","Electric hoist, pendant control, castor base"],
+    tags:["3D Design","CAD","Fabrication"],
+    photos:["goods-lift.jpg"], videos:["goods-lift.mp4"] },
+  { id:"gate", title:"Custom Steel Gates & Railings", cat:"fabrication", status:"built",
+    material:"MS / SS 304 · decorative inserts", size:"Main gates · grills · balcony & stair railings",
+    desc:"Custom MS and SS main gates, window grills, and balcony and staircase railings for homes and businesses. The work covers a 3D design for client approval, CAD fabrication drawings, cutting, welding, finishing and installation on site.",
+    points:["3D design approved before fabrication","CAD drawings and cutting lists","Welding, finishing and installation on site"],
+    tags:["3D Design","Steel","Installation"], photos:[], videos:[] },
+  { id:"shed", title:"Steel Structures & Industrial Sheds", cat:"fabrication", status:"built",
+    material:"MS columns · trusses · purlins · roof sheet", size:"Sheds · roofing · canopies · mezzanines",
+    desc:"Fabrication and erection of industrial sheds, roofing structures, canopies and mezzanine floors, from CAD structural layouts and material planning to vendor coordination and installation on site.",
+    points:["CAD structural layouts","Material planning and vendor coordination","Fabrication and erection on site"],
+    tags:["Structural CAD","Steel","Industrial"], photos:[], videos:[] },
+  { id:"window", title:"PVC / uPVC Doors & Windows", cat:"fabrication", status:"built",
+    material:"uPVC profiles · toughened glass · hardware", size:"Windows · doors · bathroom doors",
+    desc:"Fabrication and installation of PVC and uPVC doors, windows and bathroom doors: measuring, design to the client's requirements, sourcing profiles and hardware, fabrication and fitting on site.",
+    points:["Measured and designed to fit each opening","Profiles and hardware sourced from vendors","Sliding windows and swing doors"],
+    tags:["PVC","uPVC","Installation"], photos:[], videos:[] },
+  { id:"interior", title:"PVC Wall Panelling & False Ceilings", cat:"fabrication", status:"built",
+    material:"PVC panels · false ceiling · cove LED", size:"Homes · offices · showrooms",
+    desc:"Design and installation of PVC wall panelling, false ceilings and partitions, covering site measurement, 3D layout and design, material sourcing, fabrication and finishing.",
+    points:["3D layout before work starts","Fluted wall panels and cove ceilings","Clean finishing and LED integration"],
+    tags:["Interior","PVC","3D Layout"], photos:[], videos:[] },
+  { id:"cornice", title:"Decorative Moulding Work", cat:"moulding", status:"built",
+    material:"Moulded cornices & profiles", size:"Cornices · profiles · moulded components",
+    desc:"Decorative mouldings, cornices, profiles and moulded components for interiors and fabrication projects, taken from design and mould preparation through to finishing and installation.",
+    points:["Custom profile design","Mould preparation and casting","Mitred corners and seamless finish"],
+    tags:["Moulding","Profiles","Interior"], photos:[], videos:[] },
+  { id:"mould", title:"Two-Plate Injection Mould", cat:"moulding", status:"concept",
+    material:"P20 plates · H13 core & cavity", size:"1-cavity · side gate · 4 guide pillars",
+    desc:"A complete mould assembly for a moulded cup, with core and cavity, guide pillars, cooling circuits and an ejector system. The animation runs a full moulding cycle.",
+    points:["Core / cavity split on a clean parting line","Cooling lines on both halves","Ejector pins and plate push the part off the core"],
+    tags:["Mould Design","DFM","Tooling"], photos:[], videos:[] },
+  { id:"enclosure", title:"Handheld Device Enclosure", cat:"product", status:"concept",
+    material:"PC-ABS · 2 mm walls · screw bosses", size:"120 × 60 × 24 mm",
+    desc:"A two-part plastic housing for a portable electronics product such as a power bank, with internal bosses, a PCB, battery bay and button. Shown in an exploded view.",
+    points:["Top / bottom shell split for moulding","Battery bay and PCB mounting","Exploded view for assembly"],
+    tags:["Product Design","Enclosure","Assembly"], photos:[], videos:[] },
+  { id:"fan", title:"Desk Fan, Consumer Product", cat:"product", status:"concept",
+    material:"ABS housing · PP blades", size:"Ø 300 mm blade",
+    desc:"A compact desk fan with a rounded motor housing, a three-blade rotor and a guard grill. Every visible part is designed to be injection moulded.",
+    points:["Ergonomic, modern form","Moulded blade and guard design","Oscillation shown in the animation"],
+    tags:["Industrial Design","Consumer","Plastics"], photos:[], videos:[] },
+  { id:"crate", title:"Stackable Storage Crate", cat:"moulding", status:"concept",
+    material:"PP · 2.5 mm walls · 2° draft", size:"500 × 350 × 280 mm",
+    desc:"A heavy-duty moulded crate with outer ribs, built-in handles and a stacking rim, designed for strength, mould flow and low part weight.",
+    points:["Ribbed walls for stiffness","Stacking rim and handle slots","Draft and uniform walls for moulding"],
+    tags:["Injection Moulding","DFM","Plastics"], photos:[], videos:[] }
+];
+
+/* ===================================================================== */
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const M=o=>new THREE.MeshStandardMaterial(o);
+const ss=(a,b,x)=>{ const t=Math.min(1,Math.max(0,(x-a)/(b-a))); return t*t*(3-2*t); };
+const mat={
+  black: M({color:0x1e2023,metalness:.55,roughness:.5}),
+  ss:    M({color:0xdfe3e7,metalness:1,roughness:.18}),
+  ms:    M({color:0x3d434a,metalness:.6,roughness:.5}),
+  red:   M({color:0x8a3324,metalness:.4,roughness:.6}),
+  hoist: M({color:0xc8102e,metalness:.3,roughness:.35}),
+  yellow:M({color:0xf2b31a,metalness:.2,roughness:.45}),
+  rubber:M({color:0xd8d8d8,roughness:.6}),
+  stone: M({color:0x77706a,roughness:.9}),
+  granite:M({color:0x1c1e21,metalness:.2,roughness:.25}),
+  gold:  M({color:0xc9a24a,metalness:1,roughness:.3}),
+  roof:  M({color:0x8fa3b5,metalness:.7,roughness:.35,side:THREE.DoubleSide}),
+  tool:  M({color:0xb3bac2,metalness:.95,roughness:.28}),
+  tool2: M({color:0x7d858e,metalness:.9,roughness:.35}),
+  clamp: M({color:0x3b4149,metalness:.8,roughness:.4}),
+  water: M({color:0x2a7de1,metalness:.3,roughness:.4}),
+  orange:M({color:0xff7a1a,roughness:.38}),
+  shellL:M({color:0xe9ecef,roughness:.42}),
+  shellD:M({color:0x2b2f36,roughness:.5}),
+  pcb:   M({color:0x1f7a3a,roughness:.5}),
+  chip:  M({color:0x111111,roughness:.4}),
+  cell:  M({color:0x2a7de1,roughness:.35}),
+  white: M({color:0xf4f4f2,roughness:.35}),
+  teal:  new THREE.MeshPhysicalMaterial({color:0x2fb3a8,roughness:.25,transmission:.25,transparent:true,opacity:.92,side:THREE.DoubleSide}),
+  blueP: M({color:0x1f6fd1,roughness:.5}),
+  slot:  M({color:0x0b2a52,roughness:.8}),
+  cable: M({color:0x111111,roughness:.6}),
+  led:   new THREE.MeshStandardMaterial({color:0xbfffe0,emissive:0x3ecf8e,emissiveIntensity:2}),
+  glass: new THREE.MeshPhysicalMaterial({color:0xbfe3ee,roughness:.05,transmission:.9,transparent:true,opacity:.35})
+};
+{ const c=document.createElement("canvas"); c.width=c.height=64; const g=c.getContext("2d");
+  g.fillStyle="#3a3e44"; g.fillRect(0,0,64,64); g.fillStyle="#5a6068";
+  for(let y=0;y<64;y+=16)for(let x=0;x<64;x+=16){g.save();g.translate(x+8,y+8);g.rotate(((x+y)/16)%2?0.8:-0.8);g.fillRect(-5,-1.2,10,2.4);g.restore();}
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(5,5); t.colorSpace=THREE.SRGBColorSpace;
+  mat.cheq=M({map:t,metalness:.7,roughness:.45}); }
+
+function box(g,w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o;}
+function cyl(g,r,h,m,x,y,z,seg=20){const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,seg),m);o.position.set(x,y,z);g.add(o);return o;}
+function beam(g,a,b,t,m,round=false){const d=new THREE.Vector3().subVectors(b,a);const L=d.length();
+  const o=new THREE.Mesh(round?new THREE.CylinderGeometry(t,t,L,12):new THREE.BoxGeometry(t,L,t),m);
+  o.position.copy(a).add(b).multiplyScalar(.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());g.add(o);return o;}
+// a unit cable we can stretch between two moving points every frame
+function cable(g,r=.006){ const o=new THREE.Mesh(new THREE.CylinderGeometry(r,r,1,6),mat.cable); o.userData.noEdge=true; g.add(o);
+  o.userData.set=(a,b)=>{ const d=new THREE.Vector3().subVectors(b,a); o.position.copy(a).add(b).multiplyScalar(.5); o.scale.set(1,d.length(),1); o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize()); }; return o; }
+
+const builders={
+  /* ---- REAL BUILD: telescopic goods lift (from client video & photo) ---- */
+  lift(){ const g=new THREE.Group(), K=mat.black, t=.07, by=.22;
+    // mobile base with outriggers
+    [-.5,.5].forEach(z=>box(g,2.5,t,t,K,.3,by,z));
+    [-.95,-.05,.6,1.55].forEach(x=>box(g,t,t,1.07,K,x,by,0));
+    box(g,t,t,1.0,K,1.05,by,0);
+    [[-.95,-.5],[-.95,.5],[1.55,-.5],[1.55,.5]].forEach(([x,z])=>{ box(g,.08,.1,.08,K,x,by-.09,z);
+      const w=cyl(g,.075,.05,mat.rubber,x,.075,z,24); w.rotation.x=Math.PI/2; });
+    // outer mast
+    [-.38,.38].forEach(z=>box(g,.09,2.3,.09,K,0,by+1.18,z));
+    box(g,.09,.09,.85,K,0,by+2.35,0); box(g,.09,.09,.85,K,0,by+.6,0);
+    // hoist table on the back side
+    [[-.9,-.35],[-.9,.35],[-.12,-.35],[-.12,.35]].forEach(([x,z])=>box(g,.05,1.0,.05,K,x,by+.53,z));
+    box(g,.85,.03,.78,mat.ms,-.5,by+1.04,0);
+    [-.35,.35].forEach(z=>box(g,.8,.05,.05,K,-.5,by+.45,z));
+    const drum=cyl(g,.09,.32,mat.hoist,-.5,by+1.15,0,24); drum.rotation.x=Math.PI/2;
+    box(g,.22,.17,.17,mat.hoist,-.5,by+1.14,.26); box(g,.3,.03,.5,mat.hoist,-.5,by+1.065,.05);
+    box(g,.05,.12,.04,mat.yellow,-.9,by+.75,.45);
+    // inner telescopic mast
+    const IM=new THREE.Group(); g.add(IM);
+    [-.3,.3].forEach(z=>box(IM,.07,2.2,.07,K,.08,by+1.25,z));
+    box(IM,.07,.07,.67,K,.08,by+2.37,0);
+    const pul=cyl(IM,.055,.04,mat.ss,.08,by+2.45,0,24); pul.rotation.x=Math.PI/2;
+    // cage
+    const C=new THREE.Group(); g.add(C);
+    box(C,.95,.04,.82,mat.cheq,.62,0,0);
+    [[.15,-.41],[.15,.41],[1.09,-.41],[1.09,.41]].forEach(([x,z])=>box(C,.05,1.05,.05,K,x,.52,z));
+    [.5,1.03].forEach(y=>{ [-.41,.41].forEach(z=>box(C,.95,.04,.04,K,.62,y,z)); box(C,.04,.04,.82,K,1.09,y,0); });
+    [.62].forEach(x=>[-.41,.41].forEach(z=>box(C,.04,1.03,.04,K,x,.52,z)));
+    [-.41,.41].forEach(z=>box(C,.95,.06,.06,K,.62,-.04,z));
+    box(C,.06,.6,.66,K,.12,.3,0);
+    [[.2,-.25],[.2,.25],[.6,-.25],[.6,.25]].forEach(([y,z])=>{ const r=cyl(C,.03,.03,mat.ss,.1,y,z,16); r.rotation.z=Math.PI/2; });
+    const c1=cable(g), c2=cable(g);
+    g.userData.anim=t=>{ const u=(t%14)/14; const hv=u<.42?ss(.04,.42,u):u<.55?1:1-ss(.55,.93,u);
+      const h=2.4*hv, ext=Math.max(0,h-1.05)*1.0;
+      IM.position.y=ext; C.position.y=by+.08+h;
+      c1.userData.set(V(-.5,by+1.24,0),V(.03,by+2.5+ext,0)); c2.userData.set(V(.13,by+2.45+ext,0),V(.13,C.position.y+.6,0)); };
+    g.userData.anim(0); g.userData.snapT=6.8; g.rotation.y=-Math.PI/9; return g; },
+
+  /* ---- injection mould: full open / eject / close cycle ---- */
+  mould(){ const g=new THREE.Group();
+    box(g,1.4,.04,.9,mat.clamp,0,.02,0);
+    const F=new THREE.Group(), MV=new THREE.Group(), E=new THREE.Group(); g.add(F); g.add(MV); MV.add(E);
+    box(F,.08,.62,.6,mat.clamp,-.46,.36,0); box(F,.16,.5,.5,mat.tool,-.34,.36,0);
+    const lr=cyl(F,.09,.03,mat.tool2,-.515,.36,0,32); lr.rotation.z=Math.PI/2;
+    const sp=cyl(F,.025,.06,mat.ss,-.55,.36,0,16); sp.rotation.z=Math.PI/2;
+    [[.17,.17],[.17,-.17],[-.17,.17],[-.17,-.17]].forEach(([y,z])=>{ const p=cyl(F,.017,.32,mat.ss,-.1,.36+y,z,16); p.rotation.z=Math.PI/2; });
+    [.1,-.1].forEach(y=>{ const f=cyl(F,.018,.06,mat.water,-.34,.36+y,.27,12); f.rotation.x=Math.PI/2; });
+    box(MV,.16,.5,.5,mat.tool,-.18,.36,0);
+    box(MV,.06,.5,.5,mat.tool2,-.07,.36,0);
+    [.21,-.21].forEach(y=>box(MV,.14,.08,.5,mat.tool2,.03,.36+y,0));
+    box(MV,.07,.62,.6,mat.clamp,.135,.36,0);
+    [.1,-.1].forEach(y=>{ const f=cyl(MV,.018,.06,mat.water,-.18,.36+y,.27,12); f.rotation.x=Math.PI/2; });
+    const core=cyl(MV,.05,.05,mat.ss,-.285,.36,0,32); core.rotation.z=Math.PI/2;
+    box(E,.035,.3,.42,mat.yellow,.02,.36,0);
+    [[.07,0],[-.07,0],[0,.07],[0,-.07]].forEach(([y,z])=>{ const p=cyl(E,.006,.26,mat.ss,-.11,.36+y*.5,z*.5,8); p.rotation.z=Math.PI/2; });
+    const pts=[V(0,0),V(.058,0),V(.066,.065),V(.059,.065),V(.052,.006),V(0,.006)].map(v=>new THREE.Vector2(v.x,v.y));
+    const part=new THREE.Mesh(new THREE.LatheGeometry(pts,40),mat.orange); part.rotation.z=-Math.PI/2;
+    const PG=new THREE.Group(); PG.add(part); g.add(PG);
+    g.userData.anim=t=>{ const u=(t%7)/7, D=.34;
+      const o=u<.12?0:u<.32?ss(.12,.32,u):u<.78?1:1-ss(.78,.96,u);
+      const ej=u<.38?0:u<.48?ss(.38,.48,u):u<.62?1:1-ss(.62,.72,u);
+      MV.position.x=o*D; E.position.x=-ej*.07;
+      const fall=ss(.5,.66,u);
+      PG.visible = !(u>.66 && u<.96);
+      PG.position.set(-.32+o*D-ej*.07-fall*.1, .36-fall*.5 , 0); part.rotation.x=fall*2;
+      if(u>=.96||u<.12){ PG.position.set(-.32,.36,0); part.rotation.x=0; } };
+    g.userData.anim(0); g.userData.snapT=3.2; g.rotation.y=Math.PI/5; return g; },
+
+  /* ---- consumer product: exploded electronics enclosure ---- */
+  enclosure(){ const g=new THREE.Group(); const P={};
+    const mk=(k)=>{ const gg=new THREE.Group(); g.add(gg); P[k]=gg; return gg; };
+    const B=mk("bot"); const bs=new THREE.Mesh(new RoundedBoxGeometry(1.2,.12,.6,4,.05),mat.shellD); bs.position.y=.06; B.add(bs);
+    [[-.5,-.22],[-.5,.22],[.5,-.22],[.5,.22]].forEach(([x,z])=>cyl(B,.025,.12,mat.shellL,x,.15,z,16));
+    const CE=mk("cells"); [-.12,.12].forEach(z=>{ const c=cyl(CE,.07,.75,mat.cell,-.05,.0,z,24); c.rotation.z=Math.PI/2; });
+    const PC=mk("pcb"); box(PC,1.02,.016,.5,mat.pcb,0,0,0); box(PC,.12,.02,.12,mat.chip,-.2,.018,.05); box(PC,.08,.02,.06,mat.chip,.15,.018,-.1);
+    box(PC,.06,.04,.1,mat.ss,.5,.03,0); [-.06,-.02,.02,.06].forEach(z=>cyl(PC,.008,.02,mat.led,.36,.02,z,8));
+    const T=mk("top"); const ts=new THREE.Mesh(new RoundedBoxGeometry(1.2,.12,.6,4,.05),mat.shellL); T.add(ts);
+    box(T,.6,.004,.2,mat.shellD,-.15,.062,0);
+    const BT=mk("btn"); cyl(BT,.04,.03,mat.orange,.38,0,0,24);
+    const SC=mk("screws"); [[-.5,-.22],[-.5,.22],[.5,-.22],[.5,.22]].forEach(([x,z])=>cyl(SC,.012,.08,mat.ss,x,0,z,10));
+    g.userData.anim=t=>{ const u=(t%8)/8; const e=u<.1?0:u<.35?ss(.1,.35,u):u<.7?1:1-ss(.7,.95,u);
+      P.bot.position.y=0; P.cells.position.y=.1+.25*e; P.pcb.position.y=.2+.55*e; P.top.position.y=.18+.9*e; P.btn.position.y=.245+1.25*e; P.screws.position.y=.04-.35*e; };
+    g.userData.anim(0); g.userData.snapT=4; g.position.y=.4; g.rotation.y=-Math.PI/7; return g; },
+
+  /* ---- consumer product: desk fan ---- */
+  fan(){ const g=new THREE.Group();
+    const base=cyl(g,.32,.06,mat.white,0,.03,0,48); cyl(g,.27,.012,mat.teal,0,.065,0,48);
+    cyl(g,.035,.85,mat.ss,0,.48,0,20);
+    const H=new THREE.Group(); H.position.set(0,.95,0); g.add(H);
+    const mo=new THREE.Mesh(new THREE.SphereGeometry(.14,32,24),mat.white); mo.scale.set(1,1,1.35); mo.position.z=-.13; H.add(mo);
+    const R=new THREE.Group(); R.position.z=.03; H.add(R);
+    const sh=new THREE.Shape(); sh.moveTo(0,.03); sh.quadraticCurveTo(.2,.2,.37,.09); sh.quadraticCurveTo(.42,-.04,.3,-.08); sh.quadraticCurveTo(.15,-.06,0,-.03);
+    const bg=new THREE.ExtrudeGeometry(sh,{depth:.008,bevelEnabled:false,curveSegments:16});
+    for(let i=0;i<3;i++){ const b=new THREE.Mesh(bg,mat.teal); b.rotation.z=i*Math.PI*2/3; b.rotation.y=.15; R.add(b); }
+    const hub=cyl(R,.06,.05,mat.white,0,0,.01,32); hub.rotation.x=Math.PI/2;
+    [.05,-.03].forEach(z=>{ const r=new THREE.Mesh(new THREE.TorusGeometry(.43,.007,8,96),mat.white); r.position.z=z; H.add(r); });
+    const r2=new THREE.Mesh(new THREE.TorusGeometry(.24,.005,8,64),mat.white); r2.position.z=.06; H.add(r2);
+    for(let i=0;i<20;i++){ const a=i/20*Math.PI*2; beam(H,V(Math.cos(a)*.07,Math.sin(a)*.07,.07),V(Math.cos(a)*.43,Math.sin(a)*.43,.05),.003,mat.white,true).userData.noEdge=true; }
+    const badge=cyl(H,.05,.01,mat.teal,0,0,.075,32); badge.rotation.x=Math.PI/2;
+    g.userData.anim=t=>{ R.rotation.z=-t*12; H.rotation.y=Math.sin(t*.5)*.6; H.rotation.x=-.08; };
+    g.userData.anim(0); g.userData.snapT=1.2; return g; },
+
+  /* ---- injection moulded crate: stacking demo ---- */
+  crate(){ const g=new THREE.Group();
+    const crate=(m)=>{ const c=new THREE.Group(); const W=1.0,D=.7,H=.56;
+      box(c,W-.04,.03,D-.04,m,0,.03,0);
+      [D/2,-D/2].forEach(z=>box(c,W,H,.03,m,0,H/2,z)); [W/2,-W/2].forEach(x=>box(c,.03,H,D,m,x,H/2,0));
+      for(let x=-.42;x<=.43;x+=.12) [D/2+.02,-D/2-.02].forEach(z=>box(c,.025,H-.08,.025,m,x,H/2,z));
+      for(let z=-.24;z<=.25;z+=.12) [W/2+.02,-W/2-.02].forEach(x=>box(c,.025,H-.16,.025,m,x,H/2-.04,z));
+      [D/2+.015,-D/2-.015].forEach(z=>box(c,W+.06,.04,.06,m,0,H,z)); [W/2+.015,-W/2-.015].forEach(x=>box(c,.06,.04,D+.06,m,x,H,0));
+      [W/2+.017,-W/2-.017].forEach(x=>box(c,.012,.07,.24,mat.slot,x,H-.1,0));
+      [-.3,0,.3].forEach(x=>[D/2+.016,-D/2-.016].forEach(z=>box(c,.16,.012,.004,mat.slot,x,.3,z)));
+      return c; };
+    const A=crate(mat.blueP); g.add(A);
+    const orangeP=M({color:0xf2a33a,roughness:.5}); const Bc=crate(orangeP); g.add(Bc);
+    g.userData.anim=t=>{ const u=(t%6)/6; const k=u<.3?ss(0,.3,u):u<.55?1:1-ss(.55,.9,u);
+      Bc.position.set(0,.58+.55*k,0); Bc.rotation.y=k*.5; };
+    g.userData.anim(0); g.userData.snapT=1.4; g.rotation.y=Math.PI/6; return g; },
+
+  gate(){ const g=new THREE.Group(), L=new THREE.Group(); g.add(L); L.position.z=-.34;
+    box(g,.45,2.3,.45,mat.stone,-2.35,1.15,0); box(g,.45,2.3,.45,mat.stone,2.35,1.15,0);
+    box(g,.55,.08,.55,mat.granite,-2.35,2.34,0); box(g,.55,.08,.55,mat.granite,2.35,2.34,0);
+    box(L,4.1,.08,.07,mat.ss,0,1.85,0); box(L,4.1,.08,.07,mat.ss,0,.2,0); box(L,4.1,.06,.06,mat.ss,0,1.05,0);
+    box(L,.08,1.73,.07,mat.ss,-2.05,1.03,0); box(L,.08,1.73,.07,mat.ss,2.05,1.03,0);
+    for(let x=-1.9;x<=1.91;x+=.19){ cyl(L,.018,1.65,mat.ss,x,1.03,0,12); const s=new THREE.Mesh(new THREE.ConeGeometry(.035,.14,8),mat.ss); s.position.set(x,1.96,0); L.add(s); }
+    [-1.25,0,1.25].forEach(x=>{ const r=new THREE.Mesh(new THREE.TorusGeometry(.3,.028,12,48),mat.gold); r.position.set(x,1.05,0); L.add(r);
+      const r2=new THREE.Mesh(new THREE.TorusGeometry(.16,.02,10,36),mat.gold); r2.position.set(x,1.05,0); L.add(r2); });
+    [-1.6,1.6].forEach(x=>{ const w=cyl(L,.08,.05,mat.ms,x,.09,0); w.rotation.x=Math.PI/2; });
+    box(g,8.6,.03,.1,mat.ms,1.9,.015,-.34);
+    g.userData.anim=t=>{ const u=(t%9)/9; L.position.x=3.6*(u<.4?ss(.05,.4,u):u<.55?1:1-ss(.55,.92,u)); };
+    g.userData.anim(0); g.userData.snapT=0; g.rotation.y=-Math.PI/10; return g; },
+
+  /* ---- uPVC sliding window + PVC bathroom door ---- */
+  window(){ const g=new THREE.Group(); const W=mat.white, wall=M({color:0xe4dccd,roughness:.9}), T=.2;
+    const pv=M({color:0xf7f7f5,roughness:.3}); const dk=M({color:0x6b4a32,roughness:.4});
+    box(g,4.4,.04,1.2,mat.stone,0,.02,.3);
+    // wall with window (x -1.5..0.3, y .9..2.3) and door (x 0.9..1.75, y 0..2.1)
+    box(g,.7,2.8,T,wall,-1.85,1.4,0); box(g,.6,2.8,T,wall,.6,1.4,0); box(g,.45,2.8,T,wall,1.975,1.4,0);
+    box(g,1.8,.9,T,wall,-.6,.45,0); box(g,1.8,.5,T,wall,-.6,2.55,0); box(g,.85,.7,T,wall,1.325,2.45,0);
+    const fr=(gg,cx,cy,w,h,t,d,m,z=0)=>{ box(gg,w,t,d,m,cx,cy+h/2-t/2,z); box(gg,w,t,d,m,cx,cy-h/2+t/2,z); box(gg,t,h,d,m,cx-w/2+t/2,cy,z); box(gg,t,h,d,m,cx+w/2-t/2,cy,z); };
+    fr(g,-.6,1.6,1.8,1.4,.07,.12,pv,0); box(g,1.9,.04,.28,mat.granite,-.6,.88,.06);
+    const s1=new THREE.Group(), s2=new THREE.Group(); g.add(s1); g.add(s2);
+    fr(s1,-1.05,1.6,.95,1.27,.06,.05,pv,-.025); box(s1,.83,1.15,.012,mat.glass,-1.05,1.6,-.025); box(s1,.02,.14,.03,mat.ss,-.6,1.6,0);
+    fr(s2,-.15,1.6,.95,1.27,.06,.05,pv,.03); box(s2,.83,1.15,.012,mat.glass,-.15,1.6,.03);
+    fr(g,1.325,1.05,.85,2.1,.06,.14,pv,0);
+    const hinge=new THREE.Group(); hinge.position.set(.93,0,.06); g.add(hinge);
+    box(hinge,.78,2.0,.035,pv,.39,1.02,0);
+    [.4,.75,1.1,1.45,1.8].forEach(y=>box(hinge,.66,.012,.004,dk,.39,y,.02));
+    box(hinge,.03,.14,.03,mat.ss,.7,1.0,.04); box(hinge,.3,.4,.006,mat.glass,.39,1.62,.02);
+    g.userData.anim=t=>{ const u=(t%10)/10; const a=u<.35?ss(.05,.35,u):u<.5?1:1-ss(.5,.8,u);
+      s1.position.x=.85*a; hinge.rotation.y=-1.1*(u<.45?0:u<.65?ss(.45,.65,u):u<.8?1:1-ss(.8,.97,u)); };
+    g.userData.anim(0); g.userData.snapT=2.5; g.rotation.y=-Math.PI/9; return g; },
+
+  /* ---- PVC wall panelling + false ceiling + cornice ---- */
+  interior(){ const g=new THREE.Group(); const L=3.6, D=2.8, H=2.8;
+    const floor=M({color:0xc9bfb0,roughness:.35}), wallC=M({color:0xece6dc,roughness:.9});
+    const wood=M({color:0x8a5a35,roughness:.45}), wht=M({color:0xf3f1ec,roughness:.35}), ceil=M({color:0xf7f6f2,roughness:.8});
+    box(g,L,.04,D,floor,0,.02,0);
+    box(g,L,H,.08,wallC,0,H/2,-D/2); box(g,.08,H,D,wallC,-L/2,H/2,0);
+    for(let i=0,x=-L/2+.12;x<L/2-.1;x+=.13,i++) box(g,.11,H-.45,.025,i%6===5?wht:wood,x,(H-.45)/2+.12,-D/2+.055);
+    box(g,L,.12,.03,wht,0,.06,-D/2+.06);
+    for(let z=-D/2+.2;z<D/2;z+=.4) box(g,.012,H-.45,.36,wht,-L/2+.05,(H-.45)/2+.12,z);
+    // ceiling as downward-facing planes: visible from inside the room, see-through from above
+    const ceilDown=(w,d,x,y,z)=>{ const pl=new THREE.Mesh(new THREE.PlaneGeometry(w,d),ceil); pl.rotation.x=Math.PI/2; pl.position.set(x,y,z); pl.userData.noEdge=true; g.add(pl); };
+    ceilDown(L,.5,0,H-.06,-D/2+.25); ceilDown(.5,D-.5,-L/2+.25,H-.06,.25); ceilDown(L-.5,D-.5,.25,H+.1,.25);
+    box(g,L-.5,.02,.02,mat.led,.25,H-.04,-D/2+.52); box(g,.02,.02,D-.5,mat.led,-L/2+.52,H-.04,.25);
+    [[.4,-.2],[1.2,-.2],[.4,.8],[1.2,.8]].forEach(([x,z])=>cyl(g,.06,.01,mat.led,x,H+.09,z,24));
+    const sh=new THREE.Shape(); sh.moveTo(0,0); sh.lineTo(0,.16); sh.lineTo(.16,.16); sh.lineTo(.16,.14); sh.quadraticCurveTo(.13,.08,.06,.05); sh.lineTo(.03,.02); sh.lineTo(.02,0); sh.lineTo(0,0);
+    const cg=new THREE.ExtrudeGeometry(sh,{depth:L,bevelEnabled:false,curveSegments:10}); cg.translate(0,0,-L/2);
+    const cor=new THREE.Mesh(cg,wht); cor.rotation.y=-Math.PI/2; cor.position.set(0,H-.22,-D/2+.04); g.add(cor);
+    box(g,1.6,.45,.45,wht,.6,.225,-D/2+.35); box(g,1.62,.03,.47,wood,.6,.46,-D/2+.35);
+    g.rotation.y=Math.PI/5; return g; },
+
+  /* ---- decorative moulding profiles ---- */
+  cornice(){ const g=new THREE.Group(); const cream=M({color:0xf2ead8,roughness:.5});
+    box(g,2.4,.06,1.6,mat.granite,0,.5,0); [[-1.1,-.7],[1.1,-.7],[-1.1,.7],[1.1,.7]].forEach(([x,z])=>box(g,.06,.5,.06,mat.ms,x,.25,z));
+    const prof=(pts)=>{ const s=new THREE.Shape(); s.moveTo(pts[0][0],pts[0][1]); for(let i=1;i<pts.length;i++){ const p=pts[i]; if(p.length===4) s.quadraticCurveTo(p[0],p[1],p[2],p[3]); else s.lineTo(p[0],p[1]); } return s; };
+    const shapes=[
+      prof([[0,0],[.04,0],[.04,.02],[.07,.05,.1,.06],[.12,.06],[.12,.08],[.16,.1,.2,.16],[.2,.2],[0,.2],[0,0]]),
+      prof([[0,0],[.03,0],[.12,.02,.14,.12],[.14,.14],[0,.14],[0,0]]),
+      prof([[0,0],[.08,0],[.08,.015],[.06,.015],[.07,.03,.06,.045],[.08,.045],[.08,.06],[0,.06],[0,0]])];
+    const mats=[cream,mat.white,mat.gold];
+    shapes.forEach((sh,i)=>{ const geo=new THREE.ExtrudeGeometry(sh,{depth:1.6,bevelEnabled:false,curveSegments:14}); geo.translate(0,0,-.8);
+      const m=new THREE.Mesh(geo,mats[i]); m.rotation.y=-Math.PI/2; m.position.set(0,.53,-.5+i*.4); g.add(m); });
+    const cg=new THREE.ExtrudeGeometry(shapes[0],{depth:.5,bevelEnabled:false,curveSegments:14});
+    const a=new THREE.Mesh(cg,cream); a.position.set(.7,.53,.55); a.rotation.y=Math.PI; g.add(a);
+    g.rotation.y=-Math.PI/8; return g; },
+
+  shed(){ const g=new THREE.Group(); const sp=1.6, xs=2.6, h=2.6, rh=3.6, nb=5;
+    box(g,7,.08,nb*sp+1.4,mat.stone,0,.04,0);
+    const z0=-(nb*sp)/2;
+    for(let i=0;i<=nb;i++){ const z=z0+i*sp;
+      box(g,.16,h,.16,mat.red,-xs,h/2+.08,z); box(g,.16,h,.16,mat.red,xs,h/2+.08,z);
+      const L=V(-xs,h+.08,z), R=V(xs,h+.08,z), T=V(0,rh,z);
+      beam(g,L,T,.12,mat.red); beam(g,R,T,.12,mat.red); beam(g,L.clone().add(V(0,-.35,0)),R.clone().add(V(0,-.35,0)),.06,mat.red);
+      for(let k=1;k<4;k++){ const f=k/4; const pl=L.clone().lerp(T,f), pr=R.clone().lerp(T,f);
+        beam(g,pl,V(pl.x,h-.27,z),.04,mat.red); beam(g,pr,V(pr.x,h-.27,z),.04,mat.red); } }
+    for(let k=0;k<=5;k++){ const f=k/5; [-xs,xs].forEach(sx=>{ const p=V(sx,h+.08,0).lerp(V(0,rh,0),f); beam(g,V(p.x,p.y+.08,z0-.2),V(p.x,p.y+.08,-z0+.2),.06,mat.ms); }); }
+    const slope=Math.atan((rh-h)/xs), len=Math.hypot(xs,rh-h)+.25;
+    const sheet=box(g,len,.02,nb*sp+.4,mat.roof,-xs/2-.06,(h+rh)/2+.2,0); sheet.rotation.z=slope;
+    for(let i=0;i<nb;i+=2){ const z=z0+i*sp; beam(g,V(xs,.2,z),V(xs,h,z+sp),.03,mat.ms,true); beam(g,V(xs,.2,z+sp),V(xs,h,z),.03,mat.ms,true); }
+    g.rotation.y=Math.PI/6; return g; }
+};
+
+/* ---------- studio ---------- */
+const canvas=document.getElementById("c3d"), stage=document.getElementById("stage");
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+const envTex=new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(),.04).texture; scene.environment=envTex;
+const camera=new THREE.PerspectiveCamera(38,1,.02,200);
+const controls=new OrbitControls(camera,canvas); controls.enableDamping=true; controls.autoRotate=true; controls.autoRotateSpeed=1.1; controls.maxPolarAngle=Math.PI*.49;
+scene.add(new THREE.HemisphereLight(0xdfe8ff,0x1a1d22,.5));
+const sun=new THREE.DirectionalLight(0xffffff,1.6); sun.position.set(6,10,6); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:1,far:30}); scene.add(sun);
+const ground=new THREE.Mesh(new THREE.CircleGeometry(14,64),new THREE.ShadowMaterial({opacity:.45})); ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
+const grid=new THREE.GridHelper(28,56,0x2a3a4d,0x1b2633); grid.position.y=.001; scene.add(grid);
+
+const lineMat=new THREE.LineBasicMaterial({color:0xf2a33a});
+const cadFill=new THREE.MeshBasicMaterial({color:0x10151b,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
+const bpFill=new THREE.MeshBasicMaterial({color:0x2c6aa8,transparent:true,opacity:.18,depthWrite:false});
+let current=null, currentId=null, mode="real", homeCam=null, playing=true, spin=true, clockT=0;
+const cache={};
+function prepare(g){ g.traverse(o=>{ if(!o.isMesh) return; o.castShadow=o.receiveShadow=true; o.userData.orig=o.material;
+  if(!o.userData.noEdge){ const e=new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry,28),lineMat); e.visible=false; e.raycast=()=>{}; o.add(e); o.userData.edge=e; } }); return g; }
+const getModel=id=>cache[id]||(cache[id]=prepare(builders[id]()));
+function applyMode(g){ g.traverse(o=>{ if(!o.isMesh) return; const e=o.userData.edge;
+  if(mode==="real"){ o.material=o.userData.orig; if(e) e.visible=false; }
+  else { o.material=o.userData.noEdge?(mode==="blue"?bpFill:cadFill):(mode==="cad"?cadFill:bpFill); if(e) e.visible=true; } });
+  lineMat.color.set(mode==="blue"?0xe6f2ff:0xf2a33a);
+  stage.style.background=mode==="blue"?"#0d3a66":mode==="cad"?"#0b0e12":"";
+  ground.visible=mode==="real"; scene.environment=mode==="real"?envTex:null; }
+function frame(g){ const b=new THREE.Box3().setFromObject(g), s=b.getSize(new THREE.Vector3()), c=b.getCenter(new THREE.Vector3());
+  const r=Math.max(s.x,s.y,s.z); const d=r*.62/Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+  camera.position.set(c.x+d*.72,c.y+d*.38,c.z+d*.8); controls.target.copy(c); controls.update(); homeCam={p:camera.position.clone(),t:c.clone()}; return s; }
+function hud(s){ const p=projects.find(x=>x.id===currentId);
+  document.getElementById("hud").innerHTML=`MODEL <b>${currentId.toUpperCase()}</b> · ${p.status==="built"?"<b style='color:#3ecf8e'>BUILT</b>":"CONCEPT"}<br>${s?`BBOX ${s.x.toFixed(2)} × ${s.y.toFixed(2)} × ${s.z.toFixed(2)}<br>`:""}MODE <b>${mode.toUpperCase()}</b>`; }
+let lastS=null;
+function select(id){ const p=projects.find(x=>x.id===id); if(current) scene.remove(current);
+  currentId=id; current=getModel(id); scene.add(current); applyMode(current);
+  if(current.userData.anim) current.userData.anim(current.userData.snapT||0);
+  lastS=frame(current); hud(lastS); clockT=current.userData.snapT||0;
+  document.getElementById("anim").style.display=current.userData.anim?"":"none";
+  document.querySelectorAll("#plist button").forEach(b=>b.classList.toggle("on",b.dataset.id===id));
+  document.getElementById("pinfo").innerHTML=`<div class="cat"><span class="status ${p.status}">${p.status==="built"?"✓ Built & tested":"3D design concept"}</span></div><h3>${p.title}</h3><p>${p.desc}</p>
+    <dl class="specs"><dt>Material</dt><dd>${p.material}</dd><dt>Spec</dt><dd>${p.size}</dd>${p.photos.length||p.videos.length?`<dt>Media</dt><dd>${p.photos.length} photos · ${p.videos.length} video</dd>`:""}</dl>
+    <a href="#quote" class="btn primary" data-svc="${p.title}">Discuss a project like this →</a>`; }
+
+document.getElementById("plist").innerHTML=projects.map((p,i)=>`<button data-id="${p.id}"><span>${String(i+1).padStart(2,"0")}</span>${p.title}${p.status==="built"?"<em>BUILT</em>":""}</button>`).join("");
+document.getElementById("plist").onclick=e=>{ const b=e.target.closest("button"); if(b){ select(b.dataset.id); controls.autoRotate=spin; } };
+document.getElementById("modes").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; mode=b.dataset.m;
+  document.querySelectorAll("#modes button").forEach(x=>x.classList.toggle("on",x===b)); applyMode(current); hud(lastS); };
+const animBtn=document.getElementById("anim");
+animBtn.onclick=()=>{ playing=!playing; animBtn.classList.toggle("on",playing); animBtn.textContent=playing?"❚❚ Animate":"▶ Animate"; };
+const spinBtn=document.getElementById("spin");
+spinBtn.onclick=()=>{ spin=!spin; controls.autoRotate=spin; spinBtn.classList.toggle("on",spin); };
+document.getElementById("reset").onclick=()=>{ if(homeCam){ camera.position.copy(homeCam.p); controls.target.copy(homeCam.t); controls.update(); } };
+let resumeT; controls.addEventListener("start",()=>{ controls.autoRotate=false; clearTimeout(resumeT); });
+controls.addEventListener("end",()=>{ resumeT=setTimeout(()=>controls.autoRotate=spin,2500); });
+
+/* Resize safely: the canvas is position:absolute, so resizing it never changes the stage.
+   We batch observer callbacks into one animation frame and skip no-op resizes,
+   which prevents "ResizeObserver loop completed with undelivered notifications". */
+let rw=0, rh=0, rq=false;
+function resize(){ rq=false; const w=Math.round(stage.clientWidth), h=Math.round(stage.clientHeight);
+  if(!w||!h||(w===rw&&h===rh)) return; rw=w; rh=h; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+new ResizeObserver(()=>{ if(!rq){ rq=true; requestAnimationFrame(resize); } }).observe(stage);
+let visible=true; new IntersectionObserver(([en])=>visible=en.isIntersecting).observe(stage);
+const clock=new THREE.Clock();
+renderer.setAnimationLoop(()=>{ const dt=Math.min(clock.getDelta(),.05); if(!visible) return;
+  if(playing&&current&&current.userData.anim){ clockT+=dt; current.userData.anim(clockT); }
+  controls.update(); renderer.render(scene,camera); });
+
+/* ---------- 3D snapshots for cards ---------- */
+function snapshots(){ const out={}; const W=800,H=500;
+  const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(W,H); r.toneMapping=THREE.ACESFilmicToneMapping; r.shadowMap.enabled=true;
+  const sc=new THREE.Scene(); sc.background=new THREE.Color(0x12171d);
+  sc.environment=new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(),.04).texture;
+  sc.add(new THREE.HemisphereLight(0xdfe8ff,0x1a1d22,.5)); sc.add(sun.clone());
+  const gr=new THREE.Mesh(new THREE.CircleGeometry(14,64),new THREE.ShadowMaterial({opacity:.5})); gr.rotation.x=-Math.PI/2; gr.receiveShadow=true; sc.add(gr);
+  sc.add(new THREE.GridHelper(28,56,0x26364a,0x18222e));
+  const cam=new THREE.PerspectiveCamera(36,W/H,.02,200);
+  for(const p of projects){ const src=builders[p.id](); if(src.userData.anim) src.userData.anim(src.userData.snapT||0);
+    src.traverse(o=>{ if(o.isMesh){o.castShadow=o.receiveShadow=true;} }); sc.add(src);
+    const b=new THREE.Box3().setFromObject(src), s=b.getSize(new THREE.Vector3()), c=b.getCenter(new THREE.Vector3());
+    const d=Math.max(s.x,s.y,s.z)*.6/Math.tan(THREE.MathUtils.degToRad(18)); cam.position.set(c.x+d*.75,c.y+d*.35,c.z+d*.75); cam.lookAt(c);
+    r.render(sc,cam); out[p.id]=r.domElement.toDataURL("image/jpeg",.86); sc.remove(src); }
+  r.dispose(); r.forceContextLoss(); return out; }
+
+/* ---------- cards, gallery, lightbox ---------- */
+const ytId=u=>{ const m=String(u).match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/); return m&&m[1]; };
+let SNAP={};
+const slidesOf=p=>[ ...p.photos.map(src=>({t:"img",src,cap:p.title})), ...p.videos.map(src=>({t:ytId(src)?"yt":"vid",src,cap:p.title+" (video)"})),
+  {t:"img",src:SNAP[p.id],cap:p.title+" (3D model)"} ];
+function thumb(s){ if(s.t==="img") return `<img src="${s.src}" alt="${s.cap}" loading="lazy">`;
+  if(s.t==="yt") return `<img src="https://img.youtube.com/vi/${ytId(s.src)}/hqdefault.jpg" alt="${s.cap}"><div class="play"><i>▶</i></div>`;
+  return `<video src="${s.src}#t=1" muted preload="metadata" playsinline></video><div class="play"><i>▶</i></div>`; }
+const catName={product:"Consumer Product",moulding:"Injection Moulding",fabrication:"Machine & Fabrication"};
+function renderCards(f="all"){
+  document.getElementById("projectGrid").innerHTML=projects.filter(p=>f==="all"||p.cat===f||(f==="built"&&p.status==="built")).map(p=>{ const sl=slidesOf(p);
+    const badge=[p.photos.length?`📷 ${p.photos.length}`:"",p.videos.length?`🎬 ${p.videos.length}`:"","3D"].filter(Boolean).join(" · ");
+    return `<article class="card" data-id="${p.id}">
+      <div class="media" data-i="0">${thumb(sl[0])}<span class="badge">${badge}</span>
+        ${sl.length>1?`<button class="nav prev" aria-label="Previous">‹</button><button class="nav next" aria-label="Next">›</button><div class="dots">${sl.map((_,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div>`:""}</div>
+      <div class="body"><div class="cat">${catName[p.cat]} <span class="status ${p.status}">${p.status==="built"?"✓ Built":"Concept"}</span></div><h3>${p.title}</h3><p>${p.desc}</p>
+        <ul>${p.points.map(x=>`<li>${x}</li>`).join("")}</ul>
+        <div class="row"><div class="chips">${p.tags.map(t=>`<span class="chip">${t}</span>`).join("")}</div><button class="view3d">Open in 3D ↗</button></div></div>
+    </article>`; }).join(""); }
+function goStudio(id){ select(id); document.getElementById("studio").scrollIntoView({behavior:"smooth"}); }
+document.getElementById("projectGrid").onclick=e=>{ const card=e.target.closest(".card"); if(!card) return; const p=projects.find(x=>x.id===card.dataset.id); const sl=slidesOf(p);
+  if(e.target.closest(".view3d")) return goStudio(p.id);
+  const media=e.target.closest(".media"); if(!media) return; let i=+media.dataset.i;
+  if(e.target.closest(".nav")){ i=(i+(e.target.closest(".next")?1:-1)+sl.length)%sl.length; media.dataset.i=i;
+    media.querySelector("img,video")?.remove(); media.querySelector(".play")?.remove(); media.insertAdjacentHTML("afterbegin",thumb(sl[i]));
+    media.querySelectorAll(".dots i").forEach((d,k)=>d.classList.toggle("on",k===i)); return; }
+  openLB(sl,i); };
+document.getElementById("filters").onclick=e=>{ const b=e.target.closest("button"); if(!b) return;
+  document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("on",x===b)); renderCards(b.dataset.f); };
+
+const liftMedia=()=>slidesOf(projects[0]);
+document.getElementById("featVid").onclick=()=>openLB(liftMedia(),projects[0].photos.length);
+document.getElementById("featPh").onclick=()=>openLB(liftMedia(),0);
+document.getElementById("featView3d").onclick=()=>goStudio("lift");
+
+let LB=[],LBi=0; const lb=document.getElementById("lb"), lbi=document.getElementById("lbi");
+function showLB(){ const s=LB[LBi]; lbi.innerHTML=s.t==="img"?`<img src="${s.src}" alt="">`:s.t==="yt"?`<iframe src="https://www.youtube.com/embed/${ytId(s.src)}?autoplay=1" allow="autoplay; fullscreen" allowfullscreen></iframe>`:`<video src="${s.src}" controls autoplay playsinline></video>`;
+  document.getElementById("lbc").textContent=`${s.cap} · ${LBi+1}/${LB.length}`; }
+function openLB(list,i){ LB=list; LBi=i; showLB(); lb.classList.add("open"); }
+function closeLB(){ lb.classList.remove("open"); lbi.innerHTML=""; }
+document.getElementById("lbx").onclick=closeLB; lb.onclick=e=>{ if(e.target===lb) closeLB(); };
+document.getElementById("lbp").onclick=()=>{ LBi=(LBi-1+LB.length)%LB.length; showLB(); };
+document.getElementById("lbn").onclick=()=>{ LBi=(LBi+1)%LB.length; showLB(); };
+addEventListener("keydown",e=>{ if(!lb.classList.contains("open")) return; if(e.key==="Escape") closeLB(); if(e.key==="ArrowRight") document.getElementById("lbn").click(); if(e.key==="ArrowLeft") document.getElementById("lbp").click(); });
+
+/* ---------- contact + WhatsApp quote ---------- */
+const wa=t=>`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(t)}`;
+document.getElementById("waBtn").href=wa("Hi Saurav, I saw your portfolio and would like to discuss a project.");
+document.getElementById("clist").innerHTML=`
+  <a href="${wa("Hi Saurav, I'd like to discuss a design project.")}" target="_blank" rel="noopener"><small>WhatsApp</small>${CONTACT.phone}</a>
+  <a href="tel:${CONTACT.phone.replace(/\s/g,"")}"><small>Call</small>${CONTACT.phone}</a>
+  <a href="mailto:${CONTACT.email}"><small>Email</small>${CONTACT.email}</a>
+  <a href="${CONTACT.linkedin}" target="_blank" rel="noopener"><small>LinkedIn</small>Saurav Verma</a>
+  <a><small>Based in</small>${CONTACT.location}</a>`;
+document.getElementById("qform").onsubmit=e=>{ e.preventDefault(); const f=new FormData(e.target);
+  const t=`Hi Saurav, I'd like to discuss a project.\n\nName: ${f.get("name")}\nCompany/City: ${f.get("city")}\nNeed: ${f.get("service")}\nStage: ${f.get("stage")}\nQty/Size: ${f.get("size")}\nDetails: ${f.get("msg")}`;
+  window.open(wa(t),"_blank"); };
+document.addEventListener("click",e=>{ const a=e.target.closest("[data-svc]"); if(!a) return; const m=document.querySelector("#qform [name=msg]");
+  m.value=`Interested in: ${a.dataset.svc}\n`+m.value.replace(/^Interested in:.*\n/,""); });
+
+const io=new IntersectionObserver(es=>es.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target);} }),{threshold:.1});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+document.getElementById("yr").textContent=new Date().getFullYear();
+
+/* ---------- start ---------- */
+resize(); select("lift"); document.getElementById("loader").remove();
+SNAP=snapshots(); renderCards();
+</script>
+</body>
+</html>
